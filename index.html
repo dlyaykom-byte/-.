@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Природные зоны России — Карточки</title>
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #2c3e50;
+            --accent-color: #3498db;
+            --border-radius: 16px;
+            --shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .header {
+            padding: 15px 20px;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+            flex-shrink: 0;
+        }
+        .card-container {
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px;
+            padding: 20px;
+            position: relative;
+        }
+        .card-flipper {
+            width: 90%;
+            max-width: 600px;
+            height: 400px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+        .card-flipped {
+            transform: rotateY(180deg);
+        }
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+        .card-front {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        .card-back {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #ffffff;
+            transform: rotateY(180deg);
+        }
+        .emoji-front {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+        .term-text {
+            font-size: 2.5em;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        .definition-text {
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        .voice-btn {
+            padding: 12px 24px;
+            background-color: #ffffff;
+            color: #333;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .voice-btn:hover {
+            transform: scale(1.05);
+        }
+        .nav-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            height: 60px;
+        }
+        .nav-btn {
+            flex: 1;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .nav-btn:hover {
+            background-color: #2980b9;
+        }
+        .nav-btn:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+        .nav-btn.prev {
+            border-top-left-radius: var(--border-radius);
+        }
+        .nav-btn.next {
+            border-top-right-radius: var(--border-radius);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header" id="counter">Карточка 1 из 11</div>
+
+    <div class="card-container">
+        <div class="card-flipper" id="card">
+            <div class="card-face card-front">
+                <div class="emoji-front" id="emoji">🌲</div>
+                <div class="term-text" id="term">Понятие</div>
+            </div>
+            <div class="card-face card-back">
+                <div class="definition-text" id="definition">Определение появится здесь.</div>
+                <button class="voice-btn" id="voiceBtn">🔊 Озвучить</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="nav-container">
+        <button class="nav-btn prev" id="prevBtn">Назад</button>
+        <button class="nav-btn next" id="nextBtn">Вперед</button>
+    </div>
+
+    <script>
+        // БАЗА ДАННЫХ: 11 понятий (замените эти значения на ваши из файла)
+        const data = [
+            {
+                term: "Арктическая пустыня",
+                definition: "Природная зона, расположенная на островах Северного Ледовитого океана. Характеризуется ледниками, каменистыми россыпями и отсутствием сплошного растительного покрова.",
+                emoji: "❄️"
+            },
+            {
+                term: "Тундра",
+                definition: "Безлесная зона субарктического пояса с мхами, лишайниками, карликовыми березами и ивой. Почвы — тундрово-глеевые.",
+                emoji: "🌲"
+            },
+            {
+                term: "Лесотундра",
+                definition: "Переходная зона между тундрой и тайгой, где участки редколесья чередуются с болотами.",
+                emoji: "🌲❄️"
+            },
+            {
+                term: "Тайга",
+                definition: "Самая большая по площади природная зона России. Хвойные леса (ель, пихта, сосна, лиственница) с подзолистыми почвами.",
+                emoji: "🌲"
+            },
+            {
+                term: "Смешанные и широколиственные леса",
+                definition: "Зона умеренного пояса с разнообразием древесных пород (дуб, липа, клен) и серыми лесными почвами.",
+                emoji: "🍂"
+            },
+            {
+                term: "Лесостепь",
+                definition: "Переходная зона, где участки лесов чередуются с участками степей на черноземах.",
+                emoji: "🌲🌾"
+            },
+            {
+                term: "Степь",
+                definition: "Зона травянистой растительности на юге России. Характеризуется черноземами и практически полным отсутствием деревьев.",
+                emoji: "🌾"
+            },
+            {
+                term: "Полупустыня",
+                definition: "Зона с разреженным растительным покровом, засоленными почвами (солонцами и солончаками) и резким дефицитом влаги.",
+                emoji: "🏜️"
+            },
+            {
+                term: "Пустыня",
+                definition: "Зона с крайне засушливым климатом, занимающая небольшую территорию в Прикаспийской низменности.",
+                emoji: "🐪"
+            },
+            {
+                term: "Субтропики",
+                definition: "Узкая полоса Черноморского побережья с влажным и теплым климатом, вечнозелеными растениями и желтоземами.",
+                emoji: "🌴"
+            },
+            {
+                term: "Высотная поясность",
+                definition: "Закономерная смена природных зон в горах от подножия к вершине, обусловленная изменением высоты над уровнем моря.",
+                emoji: "🏔️"
+            }
+        ];
+
+        const card = document.getElementById('card');
+        const termEl = document.getElementById('term');
+        const definitionEl = document.getElementById('definition');
+        const emojiEl = document.getElementById('emoji');
+        const counterEl = document.getElementById('counter');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const voiceBtn = document.getElementById('voiceBtn');
+
+        let currentIndex = 0;
+        let isFlipped = false;
+
+        function updateCard() {
+            const item = data[currentIndex];
+            termEl.textContent = item.term;
+            definitionEl.textContent = item.definition;
+            emojiEl.textContent = item.emoji;
+            counterEl.textContent = `Карточка ${currentIndex + 1} из ${data.length}`;
+            isFlipped = false;
+            card.classList.remove('card-flipped');
+        }
+
+        function speakDefinition() {
+            const text = definitionEl.textContent;
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'ru-RU';
+                utterance.rate = 1.0;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        card.addEventListener('click', () => {
+            isFlipped = !isFlipped;
+            card.classList.toggle('card-flipped', isFlipped);
+        });
+
+        voiceBtn.addEventListener('click', speakDefinition);
+
+        prevBtn.addEventListener('click', () => {
+            if (currentIndex > 0) {
+                currentIndex--;
+                updateCard();
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentIndex < data.length - 1) {
+                currentIndex++;
+                updateCard();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextBtn.click();
+            if (e.key === 'ArrowLeft') prevBtn.click();
+            if (e.key === 'Enter' || e.key === ' ') card.click();
+        });
+
+        function updateNav() {
+            prevBtn.disabled = currentIndex === 0;
+            nextBtn.disabled = currentIndex === data.length - 1;
+        }
+
+        updateCard();
+        updateNav();
+
+        prevBtn.addEventListener('click', updateNav);
+        nextBtn.addEventListener('click', updateNav);
+    </script>
+
+</body>
+</html>
